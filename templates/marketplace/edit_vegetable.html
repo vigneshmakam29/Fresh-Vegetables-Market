@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning fw-bold">
+                Edit Vegetable: {{ vegetable.name }}
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-warning w-100 fw-bold">Update</button>
+                </form>
+                <div class="mt-3 text-center">
+                    <a href="{% url 'farmer_dashboard' %}" class="text-decoration-none">Cancel and go back</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

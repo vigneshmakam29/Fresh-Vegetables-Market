@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-md-12">
+        <h2 class="fw-bold">Farmer Dashboard</h2>
+        <p class="text-muted">Welcome, {{ user.username }}. Manage your vegetables and orders here.</p>
+        
+        <div class="card bg-success text-white mt-4 border-0 shadow-sm">
+            <div class="card-body">
+                <h4>Total Earnings from Completed Sales: ₹{{ earnings }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white fw-bold">
+                Add New Vegetable
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-success w-100">Add Vegetable</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <h4 class="mb-3">My Vegetables</h4>
+        <div class="row">
+            {% for veg in vegetables %}
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title text-success">{{ veg.name }}</h5>
+                        <p class="mb-1"><strong>Price:</strong> ₹{{ veg.price_per_kg }}/kg</p>
+                        <p class="mb-1"><strong>Quantity:</strong> {{ veg.quantity }} kg</p>
+                        <p class="mb-3"><strong>Location:</strong> {{ veg.location }}</p>
+                        <a href="{% url 'edit_vegetable' veg.id %}" class="btn btn-outline-primary btn-sm">Edit</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 py-4 text-center">
+                <p class="text-muted">You have not listed any vegetables yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <h4 class="mb-3">Latest Orders</h4>
+        <div class="card shadow-sm pb-0">
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Buyer</th>
+                            <th>Vegetable</th>
+                            <th>Quantity</th>
+                            <th>Total Price</th>
+                            <th>Payment Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.buyer.username }}</td>
+                            <td>{{ order.vegetable.name }}</td>
+                            <td>{{ order.quantity }} kg</td>
+                            <td class="fw-bold">₹{{ order.total_price }}</td>
+                            <td>
+                                {% if order.payment_status %}
+                                <span class="badge bg-success">Received</span>
+                                {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ order.created_at|date:"M d, Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">No orders received yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

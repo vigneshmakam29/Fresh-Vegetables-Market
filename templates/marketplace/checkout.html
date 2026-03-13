@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="mb-4">Checkout Process</h2>
+        
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h4 class="card-title text-success">{{ vegetable.name }}</h4>
+                <p class="mb-1"><strong>Farmer:</strong> {{ vegetable.farmer.username }} | <strong>Location:</strong> {{ vegetable.location }}</p>
+                <p class="mb-3"><strong>Available Quantity:</strong> {{ vegetable.quantity }} kg</p>
+                
+                <div class="alert alert-info border-0 rounded">
+                    <strong>Price Protection Active:</strong><br>
+                    The price is securely locked at <strong>₹{{ vegetable.price_per_kg }} per kg</strong> as set by the farmer. This enforces fair trade and prevents exploitation.
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Confirm Purchase Quantity</h5>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Quantity (kg):</label>
+                        {{ form.quantity }}
+                        <div class="form-text mt-2 text-danger">Total Price will be calculated automatically at checkout based on fixed farmer rate.</div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 fw-bold">Place Order at Fixed Value</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

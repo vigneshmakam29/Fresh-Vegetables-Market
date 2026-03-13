@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2 class="fw-bold">Fresh Vegetables Market</h2>
+    </div>
+    <div class="col-md-6">
+        <form method="GET" action="{% url 'market' %}" class="d-flex gx-2">
+            <select name="category" class="form-select me-2">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if category_query == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="location" class="form-control me-2" placeholder="Search Location..." value="{{ location_query }}">
+            <button class="btn btn-outline-success" type="submit">Filter</button>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    {% for vegetable in vegetables %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            {% if vegetable.image %}
+            <img src="{{ vegetable.image.url }}" class="card-img-top veg-img" alt="{{ vegetable.name }}">
+            {% else %}
+            <img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+                class="card-img-top veg-img" alt="Placeholder">
+            {% endif %}
+            <div class="card-body">
+                <h4 class="card-title text-success">{{ vegetable.name }}</h4>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge bg-success bg-opacity-75">{{ vegetable.category }}</span>
+                </div>
+                <p class="card-text mb-1 mt-2"><strong>Farmer:</strong> {{ vegetable.farmer.username }}</p>
+                <p class="card-text mb-1"><strong>Location:</strong> {{ vegetable.location }}</p>
+                <p class="card-text mb-3"><strong>Available:</strong> {{ vegetable.quantity }} kg</p>
+
+                <div class="p-3 bg-light rounded mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>Farmer's Price:</span>
+                        <span class="price-tag text-success">₹{{ vegetable.price_per_kg }}/kg</span>
+                    </div>
+                    {% if vegetable.market_price %}
+                    <div class="d-flex justify-content-between align-items-center text-muted small">
+                        <span>Today's Market Price:</span>
+                        <span>₹{{ vegetable.market_price }}/kg</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if user.is_authenticated %}
+                {% if user.is_buyer %}
+                <a href="{% url 'checkout' vegetable.id %}" class="btn btn-primary w-100">Buy Now</a>
+                {% else %}
+                <button class="btn btn-secondary w-100" disabled>Only Buyers Can Purchase</button>
+                {% endif %}
+                {% else %}
+                <a href="{% url 'login' %}" class="btn btn-outline-primary w-100">Login to Buy</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <h4 class="text-muted">No vegetables found for this location currently.</h4>
+        <a href="{% url 'market' %}" class="btn btn-link mt-2">Clear Filter</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
