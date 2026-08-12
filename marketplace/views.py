@@ -1,20 +1,37 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .models import Vegetable, MarketPrice, Order
+from .models import Vegetable, MarketPrice, MarketPriceHistory, Order
 from .forms import VegetableForm, OrderForm
+from .services import auto_update_daily_market_prices
 
 def home(request):
+    auto_update_daily_market_prices()
     return render(request, 'marketplace/home.html')
 
 def about(request):
     return render(request, 'marketplace/about.html')
 
 def daily_prices(request):
-    prices = MarketPrice.objects.all().order_by('-updated_at')
-    return render(request, 'marketplace/daily_prices.html', {'prices': prices})
+    # Automatically update daily market prices without requiring permission
+    auto_update_daily_market_prices()
+    prices = MarketPrice.objects.all().order_by('vegetable_name')
+    history = MarketPriceHistory.objects.all().order_by('-date', 'vegetable_name')[:70]
+    
+    # Organize history by vegetable for easy comparison
+    veg_history = {}
+    for h in history:
+        if h.vegetable_name not in veg_history:
+            veg_history[h.vegetable_name] = []
+        veg_history[h.vegetable_name].append(h)
+        
+    return render(request, 'marketplace/daily_prices.html', {
+        'prices': prices,
+        'veg_history': veg_history
+    })
 
 def market(request):
+    auto_update_daily_market_prices()
     location_query = request.GET.get('location', '')
     category_query = request.GET.get('category', '')
     
@@ -26,13 +43,14 @@ def market(request):
     if category_query:
         vegetables = vegetables.filter(category=category_query)
         
-    # Get Market Prices to compare
-    market_prices = {mp.vegetable_name.lower(): mp.daily_price for mp in MarketPrice.objects.all()}
+    # Get Market Prices map
+    market_prices_map = {mp.vegetable_name.lower(): mp for mp in MarketPrice.objects.all()}
     
     for veg in vegetables:
-        veg.market_price = market_prices.get(veg.name.lower(), None)
+        mp_obj = market_prices_map.get(veg.name.lower(), None)
+        veg.market_price_obj = mp_obj
+        veg.market_price = mp_obj.daily_price if mp_obj else None
         
-    # Get all categories from model choices except the default generic one (if you prefer, or just all)
     categories = [choice[0] for choice in Vegetable.CATEGORY_CHOICES if choice[0] != 'Vegetables']
         
     return render(request, 'marketplace/market.html', {

@@ -2,36 +2,98 @@
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-8">
-        <h2 class="text-center fw-bold mb-4">Today's Market Prices</h2>
-        <p class="text-center text-muted mb-4">Official daily rates for vegetables. Use these to compare against farmer pricing.</p>
+    <div class="col-md-10">
+        <div class="text-center mb-4">
+            <span class="badge bg-success px-3 py-2 fs-6 mb-2">⚡ Automated Internet Market Rate Tracker</span>
+            <h2 class="fw-bold text-dark">Live Daily Market Prices</h2>
+            <p class="text-muted">Prices are automatically fetched & updated daily based on average market rates so buyers can track day-to-day price differences.</p>
+        </div>
         
-        <div class="card shadow-sm">
+        <div class="card shadow-sm border-0 mb-5">
+            <div class="card-header bg-success text-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-graph-up"></i> Today's Official Average Market Rates</h5>
+                <span class="badge bg-light text-dark">Auto-Refreshed Daily</span>
+            </div>
             <div class="card-body p-0">
-                <table class="table table-hover mb-0">
-                    <thead class="table-success">
-                        <tr>
-                            <th class="p-3">Vegetable Name</th>
-                            <th class="p-3 text-end">Market Price (per kg)</th>
-                            <th class="p-3 text-end">Last Updated</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for price in prices %}
-                        <tr>
-                            <td class="p-3 fw-bold">{{ price.vegetable_name|title }}</td>
-                            <td class="p-3 text-end text-success fw-bold">₹{{ price.daily_price }}</td>
-                            <td class="p-3 text-end text-muted small">{{ price.updated_at|date:"M d, Y - H:i" }}</td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="3" class="text-center p-4">No daily prices updated yet by the administrator.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="p-3">Vegetable</th>
+                                <th class="p-3 text-end">Today's Price</th>
+                                <th class="p-3 text-end">Yesterday's Price</th>
+                                <th class="p-3 text-center">Daily Difference</th>
+                                <th class="p-3 text-end">Last Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for price in prices %}
+                            <tr>
+                                <td class="p-3 fw-bold text-dark fs-6">{{ price.vegetable_name|title }}</td>
+                                <td class="p-3 text-end text-success fw-bold fs-6">₹{{ price.daily_price }}/kg</td>
+                                <td class="p-3 text-end text-muted">
+                                    {% if price.previous_price %}
+                                    ₹{{ price.previous_price }}/kg
+                                    {% else %}
+                                    -
+                                    {% endif %}
+                                </td>
+                                <td class="p-3 text-center">
+                                    {% if price.price_change > 0 %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle px-2 py-1">
+                                        ▲ +₹{{ price.price_change }} (+{{ price.price_change_percentage }}%)
+                                    </span>
+                                    {% elif price.price_change < 0 %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1">
+                                        ▼ ₹{{ price.price_change }} ({{ price.price_change_percentage }}%)
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-secondary bg-opacity-10 text-secondary border px-2 py-1">
+                                        • Dynamic Match
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td class="p-3 text-end text-muted small">{{ price.updated_at|date:"M d, Y - H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center p-4 text-muted">Loading live daily market data...</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
+
+        <!-- 7-Day Market History Table -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-dark text-white py-3">
+                <h5 class="mb-0 fw-bold">📅 7-Day Daily Price Trend History</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3 small">Buyers can track historical daily market price changes over the past days below:</p>
+                
+                <div class="row row-cols-1 row-cols-md-2 g-3">
+                    {% for veg_name, records in veg_history.items %}
+                    <div class="col">
+                        <div class="border rounded p-3 bg-light">
+                            <h6 class="fw-bold text-success mb-2">{{ veg_name|title }}</h6>
+                            <ul class="list-group list-group-flush small">
+                                {% for r in records %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0 py-1">
+                                    <span>{{ r.date|date:"M d, Y" }}</span>
+                                    <span class="fw-bold text-dark">₹{{ r.daily_price }}/kg</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>
 {% endblock %}
